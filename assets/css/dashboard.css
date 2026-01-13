@@ -1,0 +1,175 @@
+/* General Reset and Fonts */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #ffffff;
+    color: #333;
+    width: 100%;
+}
+
+/* --- Navigation Bar (THE HEADER) --- */
+/* Making this significantly chunkier */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 40px 60px; /* Huge padding */
+    background-color: #ffffff;
+    border-bottom: 3px solid #333; /* Slightly thicker line */
+    width: 100%;
+}
+
+/* Logo Area */
+.nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.brand-name {
+    font-size: 36px; /* Bigger Logo Text */
+    font-weight: 800;
+    color: #5e72e4; 
+}
+
+/* Nav Links */
+.nav-links {
+    display: flex;
+    gap: 60px; 
+}
+
+.nav-links a {
+    text-decoration: none; 
+    color: #000000;
+    font-size: 20px; /* Bigger Links */
+    font-weight: 400; 
+    transition: all 0.2s ease;
+}
+
+/* Nav Hover: Bold + Underline */
+.nav-links a:hover {
+    color: #000;
+    text-decoration: underline;
+    font-weight: 700; 
+}
+
+/* Logout Button */
+.btn-logout {
+    background-color: #5479f7; 
+    color: white;
+    padding: 16px 50px; /* Big Chunky Button */
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 18px; /* Bigger Button Text */
+    transition: background 0.3s;
+}
+
+.btn-logout:hover {
+    background-color: #3b5bdb;
+}
+
+/* --- Sections --- */
+.dashboard-section {
+    width: 100%;
+    padding: 50px 0;
+    border-bottom: 2px solid #333;
+}
+
+.no-border {
+    border-bottom: none;
+}
+
+.content-wrapper {
+    padding: 0 60px; 
+    width: 100%; 
+}
+
+/* --- TYPOGRAPHY (Reverted to standard sizes) --- */
+
+.dashboard-badge {
+    background-color: #0f4c81; 
+    color: white;
+    display: inline-block;
+    padding: 12px 30px; 
+    font-size: 24px; 
+    font-weight: 500;
+    border-radius: 6px;
+    margin-bottom: 30px;
+}
+
+.welcome-text {
+    color: #1a56db; 
+    font-size: 32px; /* Matched to Section Titles */
+    margin-bottom: 30px;
+    font-weight: 500;
+    padding-left: 10px; 
+}
+
+.section-title {
+    color: #1a56db; 
+    font-size: 32px; 
+    margin-bottom: 30px;
+    font-weight: 500;
+    padding-left: 10px;
+}
+
+/* --- Grid System --- */
+.stats-grid {
+    display: flex;
+    justify-content: center;
+    gap: 50px; 
+}
+
+.two-columns .stat-card {
+    width: 45%; 
+    max-width: 500px; 
+}
+
+.three-columns .stat-card {
+    width: 30%;
+    max-width: 400px;
+}
+
+/* --- Card Styling --- */
+.stat-card {
+    background-color: #dcdcdc; 
+    border-radius: 15px; 
+    padding: 25px 20px; 
+    text-align: center;
+    
+    /* Default Subtle Shadow */
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+    
+    /* Animation settings */
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: default;
+}
+
+/* POP OUT EFFECT ON HOVER */
+.stat-card:hover {
+    transform: translateY(-8px); 
+    box-shadow: 0 15px 30px rgba(0,0,0,0.15); 
+}
+
+.stat-card h3 {
+    color: #000;
+    font-size: 20px; 
+    font-weight: 400;
+    margin-bottom: 8px;
+}
+
+.stat-card p {
+    font-size: 30px; 
+    font-weight: 800; 
+    color: #000;
+}
+
+.money-text {
+    color: #00C853 !important; 
+}

@@ -1,0 +1,141 @@
+/* General Reset and Fonts */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #ffffff;
+    color: #333;
+    width: 100%;
+}
+
+/* --- CHUNKY HEADER --- */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 40px 60px;
+    background-color: #ffffff;
+    border-bottom: 3px solid #333;
+    width: 100%;
+}
+
+.nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.brand-name {
+    font-size: 36px;
+    font-weight: 800;
+    color: #5e72e4; 
+}
+
+.nav-links {
+    display: flex;
+    gap: 60px; 
+}
+
+.nav-links a {
+    text-decoration: none; 
+    color: #000000;
+    font-size: 20px; 
+    font-weight: 400; 
+    transition: all 0.2s ease;
+}
+
+.nav-links a.active-link {
+    text-decoration: underline;
+    font-weight: 700;
+}
+
+.nav-links a:hover {
+    color: #000;
+    text-decoration: underline;
+    font-weight: 700; 
+}
+
+.back-link {
+    color: #000;
+    text-decoration: underline;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+/* --- PAGE CONTENT --- */
+.main-container {
+    padding: 40px 40px; 
+    width: 100%;
+    min-height: 100vh; 
+}
+
+/* Blue Title Badge */
+.page-title {
+    background-color: #0f4c81; 
+    color: white;
+    display: inline-block;
+    padding: 15px 40px;
+    font-size: 32px;
+    font-weight: 700;
+    border-radius: 8px;
+    margin-bottom: 30px;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+}
+
+/* --- MASSIVE GREY TABLE CARD --- */
+.table-card {
+    background-color: #dcdcdc; /* Light Grey background */
+    border-radius: 25px;
+    padding: 0 0 50px 0; 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    width: 100%; 
+    min-height: 750px; 
+    margin-bottom: 50px;
+    overflow: hidden; 
+}
+
+/* --- TABLE STYLING --- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* Header Row */
+thead tr {
+    /* Slightly darker grey for header to match screenshot */
+    background-color: #cccccc; 
+    border-bottom: 3px solid #999; 
+}
+
+th {
+    text-align: left;
+    padding: 30px 30px; /* Chunky padding */
+    font-size: 28px; /* Massive Header Text */
+    font-weight: 800;
+    color: #000;
+}
+
+/* Body Rows */
+tbody tr {
+    border-bottom: 2px solid #bbb; 
+}
+
+td {
+    padding: 25px 30px;
+    font-size: 24px; /* Big Data Text */
+    color: #222;
+    vertical-align: middle;
+}
+
+/* --- SPECIFIC STYLES --- */
+
+/* The Green Amount Text */
+.amount-text {
+    color: #00C853; /* Vibrant Green */
+    font-weight: 700;
+    font-size: 26px;
+}

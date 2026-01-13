@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barangay Admin Dashboard</title>
+    <link rel="stylesheet" href="/brgy_app/assets/css/dashboard.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <div class="logo-icon">
+                <div style="display:flex; flex-wrap:wrap; width:38px; gap:4px;">
+                    <div style="width:16px; height:16px; border:3px solid #2ecc71; border-radius:3px;"></div>
+                    <div style="width:16px; height:16px; border:3px solid #2ecc71; border-radius:3px;"></div>
+                    <div style="width:16px; height:16px; border:3px solid #2ecc71; border-radius:3px;"></div>
+                </div>
+            </div>
+            <span class="brand-name">Icourt</span>
+        </div>
+
+        <div class="nav-links">
+            <a href="courts.html">Manage Courts</a>
+            <a href="reservations.html">Reservations Request</a>
+            <a href="transactions.html">Payment Tracking</a>
+            <a href="profile.html">Profile Settings</a>
+        </div>
+
+        <div class="nav-auth">
+            <a href="/brgy_app/php/api/logout.php" class="btn-logout">Logout</a>
+        </div>
+    </nav>
+
+    <section class="dashboard-section">
+        <div class="content-wrapper">
+            <div class="dashboard-badge">Barangay Admin Dashboard</div>
+            
+            <h1 class="welcome-text">Welcome, Barangay Admin!</h1>
+            
+            <div class="stats-grid two-columns">
+                <div class="stat-card">
+                    <h3>Total Courts</h3>
+                    <p id="totalCourts">--</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Pending Request</h3>
+                    <p id="pendingRequests">--</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <div class="content-wrapper">
+            <h2 class="section-title">Reservation Activity</h2>
+
+            <div class="stats-grid two-columns">
+                <div class="stat-card">
+                    <h3>Reservations (Week)</h3>
+                    <p id="resThisWeek">--</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Reservations (Month)</h3>
+                    <p id="resThisMonth">--</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-section no-border">
+        <div class="content-wrapper">
+            <h2 class="section-title">Total Payments Collected (P500 Fee)</h2>
+
+            <div class="stats-grid three-columns">
+                <div class="stat-card">
+                    <h3>Today</h3>
+                    <p id="paymentToday" class="money-text">--</p>
+                </div>
+                <div class="stat-card">
+                    <h3>This Week</h3>
+                    <p id="paymentThisWeek" class="money-text">--</p>
+                </div>
+                <div class="stat-card">
+                    <h3>This Month</h3>
+                    <p id="paymentThisMonth" class="money-text">--</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', loadAdminStats); 
+        
+        async function loadAdminStats() {
+            const res = await fetch('/brgy_app/php/api/admin/get_stats.php');
+            const data = await res.json();
+            
+            if (data.success) {
+                const stats = data.data;
+
+                document.getElementById('totalCourts').textContent = stats.total_courts;
+                document.getElementById('pendingRequests').textContent = stats.pending_requests;
+
+                document.getElementById('resThisWeek').textContent = stats.reservations_this_week;
+                document.getElementById('resThisMonth').textContent = stats.reservations_this_month;
+                
+                document.getElementById('paymentToday').textContent = 'P' + stats.payment_today.toLocaleString('en-US');
+                document.getElementById('paymentThisWeek').textContent = 'P' + stats.payment_this_week.toLocaleString('en-US');
+                document.getElementById('paymentThisMonth').textContent = 'P' + stats.payment_this_month.toLocaleString('en-US');
+            } else {
+                console.error("Failed to load dashboard stats: " + data.message);
+            }
+        }
+    </script>
+</body>
+</html>

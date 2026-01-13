@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barangay Registration</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+
+    <div class="auth-wrapper">
+        <h2 style="text-align: center; margin-bottom: 20px;">Register Barangay</h2>
+
+        <form id="brgyRegForm">
+            <div class="input-group">
+                <label>Barangay Name</label>
+                <input type="text" name="barangay_name" required>
+            </div>
+            <div class="input-group">
+                <label>Barangay Captain Name</label>
+                <input type="text" name="captain_name" required>
+            </div>
+            <div class="input-group">
+                <label>Barangay Email</label>
+                <input type="email" name="email" required>
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="password" required>
+            </div>
+            <div class="input-group">
+                <label>Proof Document (For Verification)</label>
+                <input type="file" name="brgy_proof" accept=".pdf,.png,.jpg,.jpeg" required>
+            </div>
+            <button type="submit" class="btn-primary">Register Barangay</button>
+        </form>
+
+        <p style="margin-top: 15px; text-align: center;">
+            <a href="login.html" style="color: #3498db;">Back to Login</a>
+        </p>
+    </div>
+
+    <script src="../../assets/js/auth.js"></script>
+</body>
+</html>

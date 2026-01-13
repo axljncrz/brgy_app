@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Audit Logs | Icourt</title>
+    <link rel="stylesheet" href="../../assets/css/super_admin_dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="../../assets/js/super_admin.js" defer></script>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon"><i class="fas fa-landmark fa-2x" style="color: #4e73df;"></i></div>
+                <span class="brand-name">Icourt</span>
+                <button class="toggle-btn"><i class="fas fa-bars"></i></button>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="dashboard.html" class="nav-link"><div class="nav-icon"><i class="fas fa-th-large"></i></div><span>Dashboard</span></a></li>
+                <li class="nav-label">Management</li>
+                <li class="nav-item"><a href="manage_barangays.html" class="nav-link"><div class="nav-icon"><i class="fas fa-building"></i></div><span>Manage Barangays</span></a></li>
+                <li class="nav-item"><a href="manage_users.html" class="nav-link"><div class="nav-icon"><i class="fas fa-users"></i></div><span>Manage Users</span></a></li>
+                <li class="nav-item"><a href="master_accounts.html" class="nav-link"><div class="nav-icon"><i class="fas fa-user-shield"></i></div><span>Master Accounts</span></a></li>
+                <li class="nav-label">Finance & Logs</li>
+                <li class="nav-item"><a href="global_transactions.html" class="nav-link"><div class="nav-icon"><i class="fas fa-wallet"></i></div><span>Global Transactions</span></a></li>
+                <li class="nav-item active"><a href="audit_logs.html" class="nav-link"><div class="nav-icon"><i class="fas fa-history"></i></div><span>Audit Logs</span></a></li>
+                <li class="nav-label">Settings</li>
+                <li class="nav-item"><a href="../../php/api/logout.php" class="nav-link logout-btn"><div class="nav-icon"><i class="fas fa-sign-out-alt"></i></div><span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-title"><h2>Security Audit Logs</h2></div>
+                <div class="profile-section"><img src="../../assets/images/placeholder.png" class="profile-img"><div class="profile-info"><span class="profile-name">Super Admin</span></div></div>
+            </header>
+
+            <div class="page-header">
+                <input type="text" id="logSearch" placeholder="Search logs..." style="padding:10px; border-radius:5px; border:1px solid #ddd;">
+                <select id="logRole" style="padding:10px; border-radius:5px; border:1px solid #ddd;">
+                    <option value="">All Roles</option>
+                    <option value="super_admin">Super Admin</option>
+                    <option value="barangay">Barangay</option>
+                    <option value="user">User</option>
+                </select>
+                <button onclick="loadLogs(1)" class="btn-primary" style="padding:10px 20px; border-radius:5px;">Filter</button>
+            </div>
+
+            <div class="table-container">
+                <table id="logTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Actor</th>
+                            <th>Action</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody><tr><td colspan="4">Loading...</td></tr></tbody>
+                </table>
+                <div class="pagination">
+                    <button id="prevBtn" onclick="changePage(-1)">Previous</button>
+                    <span id="pageInfo">Page 1</span>
+                    <button id="nextBtn" onclick="changePage(1)">Next</button>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservations Request</title>
+    <link rel="stylesheet" href="../../assets/css/style.css"> 
+    <script src="../../assets/js/admin.js" defer></script>
+    <style>
+        /* Simple Table Styling */
+        .table-container { padding: 20px; background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f8f9fa; font-weight: bold; }
+        .status-pending { color: orange; font-weight: bold; }
+        .status-approved { color: green; font-weight: bold; }
+        .status-rejected { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <span>Reservations Request</span>
+        <div>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="courts.html">Manage Courts</a>
+            <a href="../../php/api/logout.php">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>Incoming Reservations</h1>
+        
+        <div class="table-container">
+            <table id="resTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Court</th>
+                        <th>Date & Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="6">Loading reservations...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Tracking</title>
+    <link rel="stylesheet" href="/brgy_app/assets/css/transactions.css">
+    <script src="/brgy_app/assets/js/admin.js?v=5" defer></script> 
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <div class="logo-icon">
+                <div style="display:flex; flex-wrap:wrap; width:38px; gap:4px;">
+                    <div style="width:16px; height:16px; border:3px solid #2ecc71; border-radius:3px;"></div>
+                    <div style="width:16px; height:16px; border:3px solid #2ecc71; border-radius:3px;"></div>
+                    <div style="width:16px; height:16px; border:3px solid #2ecc71; border-radius:3px;"></div>
+                </div>
+            </div>
+            <span class="brand-name">Icourt</span>
+        </div>
+
+        <div class="nav-links">
+            <a href="courts.html">Manage Courts</a>
+            <a href="reservations.html">Reservations Request</a>
+            <a href="transactions.html" class="active-link">Payment Tracking</a>
+        </div>
+
+        <div class="nav-auth">
+            <a href="dashboard.html" class="back-link">Back to Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        
+        <div class="page-header">
+            <h1 class="page-title">Payment Tracking (Paid Reservations)</h1>
+        </div>
+
+        <div class="table-card">
+            <table id="transactionTable">
+                <thead>
+                    <tr>
+                        <th style="width: 5%; text-align: center;">ID</th>
+                        <th style="width: 15%;">User</th>
+                        <th style="width: 15%;">Court</th>
+                        <th style="width: 12%;">Date</th>
+                        <th style="width: 18%;">Time Slot</th>
+                        <th style="width: 15%;">Purpose</th>
+                        <th style="width: 10%; text-align: center;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', loadTransactions);
+        
+        async function loadTransactions() {
+            // Ensure this path matches your actual API file location
+            const res = await fetch('/brgy_app/php/api/admin/get_transactions.php');
+            const data = await res.json();
+            const tbody = document.querySelector("#transactionTable tbody");
+            
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            
+            if (data.success && data.data.length > 0) {
+                data.data.forEach(tx => {
+                    // Formatting the ID to look like "01" if it's a single digit (Optional aesthetic)
+                    let displayId = tx.transaction_id.toString().padStart(2, '0');
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td style="text-align: center;">${displayId}</td>
+                            <td>${tx.user_name}</td>
+                            <td>${tx.court_name}</td>
+                            <td>${tx.date}</td>
+                            <td>${tx.time_slot}</td>
+                            <td>${tx.purpose}</td>
+                            <td style="text-align: center;">
+                                <span class="amount-text"> ${tx.amount}</span>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } else {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:40px;">No paid transactions recorded yet.</td></tr>';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+-- Create a new database
+CREATE DATABASE IF NOT EXISTS `brgy_reservation_v2`;
+USE `brgy_reservation_v2`;
+
+-- 1. USERS TABLE (For Public Users)
+CREATE TABLE `users` (
+  `user_id` INT(11) NOT NULL AUTO_INCREMENT,
+  `first_name` VARCHAR(50) NOT NULL,
+  `last_name` VARCHAR(50) NOT NULL,
+  `email` VARCHAR(100) NOT NULL UNIQUE,
+  `password` VARCHAR(255) NOT NULL,
+  `contact_number` VARCHAR(20) DEFAULT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`user_id`)
+);
+
+-- 2. BARANGAYS TABLE (For Barangay Admins)
+CREATE TABLE `barangays` (
+  `barangay_id` INT(11) NOT NULL AUTO_INCREMENT,
+  `barangay_name` VARCHAR(100) NOT NULL,
+  `captain_name` VARCHAR(100) NOT NULL,
+  `email` VARCHAR(100) NOT NULL UNIQUE,
+  `password` VARCHAR(255) NOT NULL,
+  `contact_number` VARCHAR(20) DEFAULT NULL,
+  `proof_document` VARCHAR(255) DEFAULT NULL,
+  `is_verified` TINYINT(1) DEFAULT 0,         -- 0=Pending, 1=Verified
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`barangay_id`)
+);
+
+-- 3. COURTS TABLE
+CREATE TABLE `courts` (
+  `court_id` INT(11) NOT NULL AUTO_INCREMENT,
+  `barangay_id` INT(11) NOT NULL,
+  `court_name` VARCHAR(100) NOT NULL,
+  `description` TEXT,
+  `court_image` VARCHAR(255) DEFAULT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`court_id`),
+  FOREIGN KEY (`barangay_id`) REFERENCES `barangays`(`barangay_id`) ON DELETE CASCADE
+);
+
+-- 4. RESERVATIONS TABLE (Includes Purpose and Payment Status)
+CREATE TABLE `reservations` (
+  `reservation_id` INT(11) NOT NULL AUTO_INCREMENT,
+  `user_id` INT(11) NOT NULL,
+  `court_id` INT(11) NOT NULL,
+  `reservation_date` DATE NOT NULL,
+  `start_time` TIME NOT NULL,
+  `end_time` TIME NOT NULL,
+  `status` ENUM('pending', 'approved', 'rejected', 'cancelled') DEFAULT 'pending',
+  `rejection_reason` VARCHAR(255) DEFAULT NULL,
+  `purpose` VARCHAR(255) DEFAULT NULL,                                                -- NEW: Purpose of use
+  `payment_status` ENUM('pending', 'unpaid', 'paid', 'refunded') DEFAULT 'pending',   -- NEW: Transaction status
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`reservation_id`),
+  FOREIGN KEY (`user_id`) REFERENCES `users`(`user_id`) ON DELETE CASCADE,
+  FOREIGN KEY (`court_id`) REFERENCES `courts`(`court_id`) ON DELETE CASCADE
+);
+
+-- 5. NOTIFICATIONS TABLE
+CREATE TABLE `notifications` (
+  `notification_id` INT(11) NOT NULL AUTO_INCREMENT,
+  `user_id` INT(11) DEFAULT NULL,
+  `barangay_id` INT(11) DEFAULT NULL,
+  `title` VARCHAR(100) NOT NULL,
+  `message` TEXT NOT NULL,
+  `is_read` TINYINT(1) DEFAULT 0,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`notification_id`),
+  FOREIGN KEY (`user_id`) REFERENCES `users`(`user_id`) ON DELETE CASCADE,
+  FOREIGN KEY (`barangay_id`) REFERENCES `barangays`(`barangay_id`) ON DELETE CASCADE
+);
+
+-- 6. ADMINS TABLE (Super Admin Role)
+CREATE TABLE `admins` (
+  `admin_id` INT(11) NOT NULL AUTO_INCREMENT,
+  `email` VARCHAR(150) NOT NULL UNIQUE,
+  `username` VARCHAR(50) NOT NULL UNIQUE,
+  `password` VARCHAR(255) NOT NULL,
+  `role` VARCHAR(20) DEFAULT 'super_admin',
+  PRIMARY KEY (`admin_id`)
+);
+
+-- Insert default Super Admin: Username=super_admin, Email=admin@example.com, Password=admin123
+INSERT INTO `admins` (email, username, password) VALUES ('admin@example.com', 'super_admin', '$2y$10$29R70NzUptXRDlZ.AE6Kd.izh.p0oauBxvSuGgI9uPRPIq1mRuw2e');

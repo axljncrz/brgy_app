@@ -1,0 +1,12 @@
+<?php
+// Path: brgy_app/config/session.php
+
+if (session_status() === PHP_SESSION_NONE) {
+    ob_start();
+    session_start();
+}
+
+// Set JSON header for all API responses automatically
+header('Content-Type: application/json');
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: POST, GET, OPTIONS');

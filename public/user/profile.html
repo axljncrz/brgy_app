@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <script src="../../assets/js/settings.js" defer></script>
+</head>
+<body>
+
+    <div class="navbar">
+        <span>My Profile Settings</span>
+        <a href="dashboard.html">Back to Dashboard</a>
+    </div>
+
+    <div class="container">
+        
+        <div class="card">
+            <h2>Update Information</h2>
+            <form id="infoForm" onsubmit="event.preventDefault(); updateInfo();">
+                <div class="grid">
+                    <div>
+                        <label>First Name</label>
+                        <input type="text" name="first_name" id="fname" required>
+                    </div>
+                    <div>
+                        <label>Last Name</label>
+                        <input type="text" name="last_name" id="lname" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" id="email" required>
+                </div>
+                <div class="input-group">
+                    <label>Contact Number</label>
+                    <input type="text" name="contact_number" id="contact" placeholder="09123456789">
+                </div>
+                <button class="btn-primary">Save Info</button>
+            </form>
+        </div>
+
+        <div class="card" style="margin-top: 30px;">
+            <h2>Change Password</h2>
+            <form id="passForm" onsubmit="event.preventDefault(); changePassword();">
+                <div class="input-group">
+                    <label>New Password</label>
+                    <input type="password" name="new_password" required>
+                </div>
+                <div class="input-group">
+                    <label>Confirm Password</label>
+                    <input type="password" name="confirm_password" required>
+                </div>
+                <button class="btn-danger">Update Password</button>
+            </form>
+        </div>
+
+    </div>
+
+</body>
+</html>

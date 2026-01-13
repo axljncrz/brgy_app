@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reserve Court</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <script src="../../assets/js/user.js" defer></script>
+</head>
+<body>
+
+<div class="navbar">
+    <span>Reserve Court</span>
+    <a href="dashboard.html">Back to Dashboard</a>
+</div>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Reserve Court</h2>
+
+        <form id="reserveForm" onsubmit="event.preventDefault(); reserveCourt();">
+            <input type="hidden" name="court_id" id="courtId">
+
+            <div class="input-group">
+                <label>Date:</label>
+                <input type="date" name="reserve_date" class="input" required>
+            </div>
+
+            <div class="input-group">
+                <label>Time Slot:</label>
+                <select name="timeslot" class="input" required>
+                    <option value="">Select Time</option>
+                    <option value="06:00:00 - 08:00:00">6:00 AM - 8:00 AM</option>
+                    <option value="08:00:00 - 10:00:00">8:00 AM - 10:00 AM</option>
+                    <option value="10:00:00 - 12:00:00">10:00 AM - 12:00 PM</option>
+                    <option value="13:00:00 - 15:00:00">1:00 PM - 3:00 PM</option>
+                    <option value="15:00:00 - 17:00:00">3:00 PM - 5:00 PM</option>
+                    <option value="18:00:00 - 20:00:00">6:00 PM - 8:00 PM</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Purpose of Use:</label>
+                <textarea name="purpose" class="input" placeholder="e.g., Basketball game, practice, community event" required></textarea>
+            </div>
+            
+            <button class="btn btn-primary" style="width:100%;">Submit Reservation</button>
+        </form>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const params = new URLSearchParams(window.location.search);
+        document.getElementById("courtId").value = params.get("court_id");
+    });
+</script>
+</body>
+</html>

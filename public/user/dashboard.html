@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <script src="/brgy_app/assets/js/user.js" defer></script> 
+</head>
+<body>
+
+    <div class="navbar">
+    <span>Welcome User!</span> 
+    <div>
+        <a href="notifications.html">Notifications</a> 
+        <a href="profile.html">Profile</a>             
+        <a href="history.html">My Reservations</a>
+        <a href="/brgy_app/php/api/logout.php">Logout</a>
+    </div>
+</div>
+
+    <div class="container">
+        <h1>Available Courts</h1>
+
+        <div id="loadingIndicator" style="text-align: center; margin-top: 30px;">
+            <h3>Loading courts... please wait.</h3>
+        </div>
+
+        <div id="courtContainer" class="grid" style="margin-top: 20px; min-height: 200px;">
+            </div>
+    </div>
+
+    <div id="courtModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modalContent">
+                </div>
+        </div>
+    </div>
+    </body>
+</html>
