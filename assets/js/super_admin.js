@@ -1,14 +1,15 @@
 // Path: brgy_app/assets/js/super_admin.js
 
-const SUPER_API = '/brgy_app/php/api/super_admin/'; // Base path for dashboard stats
-const ADMIN_ACTION_API = '/brgy_app/php/api/super_admin/admin_action.php'; // For users/barangays
+const SUPER_API = '/brgy_app/php/api/super_admin/'; 
+const ADMIN_ACTION_API = '/brgy_app/php/api/super_admin/admin_action.php'; 
+const VERIFY_API = '/brgy_app/php/api/super_admin/verification_actions.php';
 
 // ==========================================
-// 1. INITIALIZATION
+// 1. INITIALIZATION & ROUTING
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
     
-    // A. Sidebar Toggle Logic
+    // Sidebar Toggle Logic
     const toggleBtn = document.querySelector('.toggle-btn');
     const sidebar = document.querySelector('.sidebar');
     
@@ -18,37 +19,40 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // B. Check which page we are on and load relevant data
-    
-    // Dashboard Page
+    // Page-specific Data Loading
     if(document.getElementById('totalUsers')) {
         loadDashboardStats();
     }
 
-    // Manage Users Page
     if(document.getElementById('userTable')) {
         loadUsers();
     }
 
-    // Manage Barangays Page
     if(document.getElementById('brgyTable')) {
         loadBarangays();
     }
 
-    // Global Transactions Page
+    if(document.getElementById('pendingBrgyTable')) {
+        loadPendingBarangays();
+    }
+
     if(document.getElementById('globalTxTable')) {
         loadTransactions();
     }
 
-    // Audit Logs Page
     if(document.getElementById('logTable')) {
-        loadLogs(1); // Load page 1
+        loadLogs(1); 
+    }
+
+    // Add Barangay Form Listener
+    const addForm = document.getElementById('addBrgyForm');
+    if (addForm) {
+        addForm.addEventListener('submit', handleAddBarangay);
     }
 });
 
-
 // ==========================================
-// 2. DASHBOARD STATS & CHARTS
+// 2. DASHBOARD ANALYTICS
 // ==========================================
 function loadDashboardStats() {
     fetch(SUPER_API + 'get_analytics.php')
@@ -56,20 +60,16 @@ function loadDashboardStats() {
         .then(res => {
             if (res.success) {
                 const data = res.data;
-
-                // --- Update Text Cards ---
                 document.getElementById('totalUsers').innerText = data.total_users;
                 document.getElementById('totalBarangays').innerText = data.total_barangays;
                 document.getElementById('newReservations').innerText = data.new_bookings_today;
                 document.getElementById('totalRevenue').innerText = '₱' + data.total_revenue;
                 
-                // Update "Total Accounts" in Donut Chart center
                 const totalAccounts = parseInt(data.total_users) + parseInt(data.total_barangays);
                 if(document.getElementById('totalAccounts')) {
                     document.getElementById('totalAccounts').innerText = totalAccounts;
                 }
 
-                // --- Update Charts ---
                 initCharts(data);
             }
         })
@@ -77,10 +77,8 @@ function loadDashboardStats() {
 }
 
 function initCharts(data) {
-    // 1. Donut Chart (User Distribution)
     const ctx1 = document.getElementById('userDistributionChart');
     if (ctx1) {
-        // FIX: Check if chart exists and destroy it
         const existingChart1 = Chart.getChart(ctx1);
         if (existingChart1) existingChart1.destroy();
 
@@ -95,23 +93,16 @@ function initCharts(data) {
                     cutout: '75%' 
                 }]
             },
-            options: { 
-                responsive: true, 
-                maintainAspectRatio: false, 
-                plugins: { legend: { display: false } } 
-            }
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
         });
     }
 
-    // 2. Line Chart (Reservation Stats)
     const ctx2 = document.getElementById('reservationStatsChart');
     if (ctx2) {
-        // FIX: Check if chart exists and destroy it
         const existingChart2 = Chart.getChart(ctx2);
         if (existingChart2) existingChart2.destroy();
 
         const chartCtx = ctx2.getContext('2d');
-        
         let gradient = chartCtx.createLinearGradient(0, 0, 0, 400);
         gradient.addColorStop(0, 'rgba(78, 115, 223, 0.2)'); 
         gradient.addColorStop(1, 'rgba(78, 115, 223, 0)');   
@@ -145,23 +136,153 @@ function initCharts(data) {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { 
-                    legend: { display: false },
-                    tooltip: { mode: 'index', intersect: false }
-                },
+                plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
                 scales: {
                     y: { beginAtZero: true, grid: { borderDash: [5, 5] } },
                     x: { grid: { display: false } }
-                },
-                interaction: { intersect: false, mode: 'index' }
+                }
             }
         });
     }
 }
 
+// ==========================================
+// 3. ACCOUNT STATUS MANAGEMENT (BAN/ACTIVATE)
+// ==========================================
+async function toggleUserStatus(id, status) {
+    if(!confirm(`Are you sure you want to set this user to ${status.toUpperCase()}?`)) return;
+
+    const fd = new FormData();
+    fd.append('action', 'toggle_status'); 
+    fd.append('type', 'users');           
+    fd.append('id', id);
+    fd.append('status', status);
+
+    const res = await fetch(ADMIN_ACTION_API, { method: 'POST', body: fd });
+    const data = await res.json();
+    
+    if(data.success) {
+        alert(data.message);
+        loadUsers();
+    } else {
+        alert("Error: " + data.message);
+    }
+}
+
+async function toggleBrgyStatus(id, status) {
+    if(!confirm(`Are you sure you want to set this barangay to ${status.toUpperCase()}?`)) return;
+
+    const fd = new FormData();
+    fd.append('action', 'toggle_status');
+    fd.append('type', 'barangays');
+    fd.append('id', id);
+    fd.append('status', status);
+
+    const res = await fetch(ADMIN_ACTION_API, { method: 'POST', body: fd });
+    const data = await res.json();
+    
+    if(data.success) {
+        alert(data.message);
+        loadBarangays();
+    } else {
+        alert("Error: " + data.message);
+    }
+}
 
 // ==========================================
-// 3. USER MANAGEMENT
+// 4. BARANGAY VERIFICATION SYSTEM
+// ==========================================
+function loadPendingBarangays() {
+    fetch(`${VERIFY_API}?action=pending_list`)
+    .then(r => r.json())
+    .then(res => {
+        const tbody = document.querySelector('#pendingBrgyTable tbody');
+        if(!tbody) return;
+        tbody.innerHTML = '';
+
+        if(res.data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No pending requests.</td></tr>';
+            return;
+        }
+
+        res.data.forEach(b => {
+            const proofUrl = b.proof_document ? `../../uploads/${b.proof_document}` : '../../assets/images/no-image.png';
+            tbody.innerHTML += `
+                <tr>
+                    <td>${b.created_at}</td>
+                    <td>${b.barangay_name}</td>
+                    <td>${b.captain_name}</td>
+                    <td>
+                        <img src="${proofUrl}" class="proof-img-thumb" 
+                             onclick="viewProof('${proofUrl}')" 
+                             onerror="this.src='../../assets/images/no-image.png'" alt="Proof">
+                    </td>
+                    <td>
+                        <button onclick="verifyBrgy(${b.barangay_id})" class="btn-sm" style="background:#1cc88a; color:white; border:none;">Verify</button>
+                        <button onclick="rejectBrgy(${b.barangay_id})" class="btn-sm" style="background:#e74a3b; color:white; border:none;">Reject</button>
+                    </td>
+                </tr>`;
+        });
+    });
+}
+
+async function verifyBrgy(id) {
+    if(!confirm("Approve this barangay? This will allow them to login.")) return;
+    const fd = new FormData();
+    fd.append('barangay_id', id);
+
+    const res = await fetch(`${VERIFY_API}?action=verify`, { method: 'POST', body: fd });
+    const data = await res.json();
+    alert(data.message);
+    loadPendingBarangays();
+    loadBarangays(); 
+}
+
+async function rejectBrgy(id) {
+    if(!confirm("Reject this registration? Account will be archived.")) return;
+    const fd = new FormData();
+    fd.append('action', 'toggle_status');
+    fd.append('type', 'barangays');
+    fd.append('id', id);
+    fd.append('status', 'archived');
+
+    const res = await fetch(ADMIN_ACTION_API, { method: 'POST', body: fd });
+    loadPendingBarangays();
+}
+
+// ==========================================
+// 5. REGISTRATION & MODAL UTILS
+// ==========================================
+async function handleAddBarangay(e) {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    
+    const res = await fetch('/brgy_app/php/api/register_barangay.php', { method: 'POST', body: formData });
+    const data = await res.json();
+    
+    if (data.success) {
+        alert("Registration complete! Now check 'Pending Verifications' to approve them.");
+        closeAddModal();
+        loadPendingBarangays();
+    } else {
+        alert("Registration failed: " + data.message);
+    }
+}
+
+function openAddModal() { document.getElementById('addBrgyModal').style.display = 'flex'; }
+function closeAddModal() { 
+    document.getElementById('addBrgyModal').style.display = 'none'; 
+    document.getElementById('addBrgyForm').reset();
+}
+
+function viewProof(url) {
+    document.getElementById('fullProofImg').src = url;
+    document.getElementById('proofModal').style.display = 'flex';
+}
+function closeProofModal() { document.getElementById('proofModal').style.display = 'none'; }
+
+// ==========================================
+// 6. GENERAL DATA LOADING
 // ==========================================
 function loadUsers() {
     fetch(ADMIN_ACTION_API + '?action=get_users')
@@ -169,136 +290,81 @@ function loadUsers() {
     .then(res => {
         const tbody = document.querySelector('#userTable tbody');
         if(!tbody) return;
-        tbody.innerHTML = '';
-        res.data.forEach(user => {
+        tbody.innerHTML = res.data.map(user => {
             const btnColor = user.account_status === 'active' ? 'btn-danger' : 'btn-primary';
             const btnText = user.account_status === 'active' ? 'Ban' : 'Activate';
-            const newStatus = user.account_status === 'active' ? 'banned' : 'active';
-            
-            tbody.innerHTML += `
-                <tr>
-                    <td>${user.first_name} ${user.last_name}</td>
-                    <td>${user.email}</td>
-                    <td><span class="status-badge status-${user.account_status}">${user.account_status.toUpperCase()}</span></td>
-                    <td>
-                        <button onclick="toggleUserStatus(${user.user_id}, '${newStatus}')" class="${btnColor} btn-sm">${btnText}</button>
-                        <button onclick="resetPassword(${user.user_id}, 'user')" class="btn-primary btn-sm" style="background-color:#f39c12;">Reset Pass</button>
-                    </td>
-                </tr>`;
-        });
+            const nextStatus = user.account_status === 'active' ? 'banned' : 'active';
+            return `<tr>
+                <td>${user.first_name} ${user.last_name}</td>
+                <td>${user.email}</td>
+                <td><span class="status-badge status-${user.account_status}">${user.account_status.toUpperCase()}</span></td>
+                <td>
+                    <button onclick="toggleUserStatus(${user.user_id}, '${nextStatus}')" class="${btnColor} btn-sm">${btnText}</button>
+                    <button onclick="resetPassword(${user.user_id}, 'user')" class="btn-sm" style="background:#f39c12; color:white; border:none;">Reset</button>
+                </td>
+            </tr>`;
+        }).join('');
     });
 }
 
-async function toggleUserStatus(id, status) {
-    if(!confirm(`Are you sure you want to set this user to ${status}?`)) return;
-    const fd = new FormData(); fd.append('user_id', id); fd.append('status', status);
-    await fetch(ADMIN_ACTION_API + '?action=toggle_user_status', { method: 'POST', body: fd });
-    loadUsers();
-}
-
-
-// ==========================================
-// 4. BARANGAY MANAGEMENT
-// ==========================================
 function loadBarangays() {
     fetch(ADMIN_ACTION_API + '?action=get_verified_barangays')
     .then(r => r.json())
     .then(res => {
         const tbody = document.querySelector('#brgyTable tbody');
         if(!tbody) return;
-        tbody.innerHTML = '';
-        res.data.forEach(b => {
+        tbody.innerHTML = res.data.map(b => {
             const btnColor = b.account_status === 'active' ? 'btn-danger' : 'btn-primary';
             const btnText = b.account_status === 'active' ? 'Suspend' : 'Activate';
-            const newStatus = b.account_status === 'active' ? 'suspended' : 'active';
-
-            tbody.innerHTML += `
-                <tr>
-                    <td>${b.barangay_name}</td>
-                    <td>${b.captain_name}</td>
-                    <td><span class="status-badge status-${b.account_status}">${b.account_status.toUpperCase()}</span></td>
-                    <td>
-                        <button onclick="toggleBrgyStatus(${b.barangay_id}, '${newStatus}')" class="${btnColor} btn-sm">${btnText}</button>
-                        <button onclick="resetPassword(${b.barangay_id}, 'barangay')" class="btn-primary btn-sm" style="background-color:#f39c12;">Reset Pass</button>
-                    </td>
-                </tr>`;
-        });
+            const nextStatus = b.account_status === 'active' ? 'suspended' : 'active';
+            return `<tr>
+                <td>${b.barangay_name}</td>
+                <td>${b.captain_name}</td>
+                <td><span class="status-badge status-${b.account_status}">${b.account_status.toUpperCase()}</span></td>
+                <td>
+                    <button onclick="toggleBrgyStatus(${b.barangay_id}, '${nextStatus}')" class="${btnColor} btn-sm">${btnText}</button>
+                    <button onclick="resetPassword(${b.barangay_id}, 'barangay')" class="btn-sm" style="background:#f39c12; color:white; border:none;">Reset</button>
+                </td>
+            </tr>`;
+        }).join('');
     });
 }
 
-async function toggleBrgyStatus(id, status) {
-    if(!confirm(`Are you sure you want to set this barangay to ${status}?`)) return;
-    const fd = new FormData(); fd.append('barangay_id', id); fd.append('status', status);
-    await fetch(ADMIN_ACTION_API + '?action=toggle_barangay_status', { method: 'POST', body: fd });
-    loadBarangays();
-}
-
-
-// ==========================================
-// 5. GLOBAL TRANSACTIONS
-// ==========================================
 function loadTransactions() {
     fetch(ADMIN_ACTION_API + '?action=get_all_transactions')
     .then(r => r.json())
     .then(res => {
         const tbody = document.querySelector('#globalTxTable tbody');
         if(!tbody) return;
-        tbody.innerHTML = '';
-        if(res.data.length === 0) tbody.innerHTML = '<tr><td colspan="5">No transactions found.</td></tr>';
-        
-        res.data.forEach(t => {
-            tbody.innerHTML += `
-                <tr>
-                    <td>${t.reservation_id}</td>
-                    <td>${t.first_name} ${t.last_name}</td>
-                    <td>${t.barangay_name}</td>
-                    <td>${t.court_name}</td>
-                    <td style="color:#27ae60; font-weight:bold;">P500.00</td>
-                </tr>`;
-        });
+        tbody.innerHTML = res.data.length === 0 ? '<tr><td colspan="5">No transactions found.</td></tr>' : 
+        res.data.map(t => `
+            <tr>
+                <td>${t.reservation_id}</td>
+                <td>${t.first_name} ${t.last_name}</td>
+                <td>${t.barangay_name}</td>
+                <td>${t.court_name}</td>
+                <td style="color:#27ae60; font-weight:bold;">P500.00</td>
+            </tr>`).join('');
     });
 }
 
-
-// ==========================================
-// 6. PASSWORD RESET LOGIC
-// ==========================================
 async function resetPassword(id, type) {
     if(!confirm(`Reset password for this ${type}?`)) return;
-
-    const fd = new FormData();
-    fd.append('id', id);
-    fd.append('type', type);
-
-    const res = await fetch('/brgy_app/php/api/super_admin/reset_password.php', {
-        method: 'POST',
-        body: fd
-    });
+    const fd = new FormData(); fd.append('id', id); fd.append('type', type);
+    const res = await fetch('/brgy_app/php/api/super_admin/reset_password.php', { method: 'POST', body: fd });
     const data = await res.json();
-
-    if(data.success) {
-        alert(`SUCCESS!\nTemporary password: ${data.temp_pass}`);
-    } else {
-        alert(data.message);
-    }
+    if(data.success) alert(`SUCCESS!\nTemporary password: ${data.temp_pass}`);
+    else alert(data.message);
 }
 
-
 // ==========================================
-// 7. AUDIT LOGS (Pagination)
+// 7. AUDIT LOGS
 // ==========================================
 let currentPage = 1;
-
 function loadLogs(page = 1) {
     currentPage = page;
-    
-    // Safe check for inputs in case we aren't on the logs page
-    const searchInput = document.getElementById('logSearch');
-    const roleInput = document.getElementById('logRole');
-    
-    const search = searchInput ? searchInput.value : '';
-    const role = roleInput ? roleInput.value : '';
-
+    const search = document.getElementById('logSearch')?.value || '';
+    const role = document.getElementById('logRole')?.value || '';
     const url = `${ADMIN_ACTION_API}?action=get_logs&page=${page}&search=${encodeURIComponent(search)}&role=${role}`;
 
     fetch(url)
@@ -306,34 +372,21 @@ function loadLogs(page = 1) {
     .then(res => {
         const tbody = document.querySelector('#logTable tbody');
         if(!tbody) return;
-        tbody.innerHTML = '';
+        tbody.innerHTML = res.data.length === 0 ? '<tr><td colspan="4" style="text-align:center;">No logs found.</td></tr>' :
+        res.data.map(l => `
+            <tr>
+                <td>${l.created_at}</td>
+                <td><strong>${l.actor_role.toUpperCase()}</strong> (ID: ${l.actor_id})</td>
+                <td>${l.action_type}</td>
+                <td>${l.details}</td>
+            </tr>`).join('');
 
-        if (res.data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px;">No logs found.</td></tr>';
-            if(document.getElementById('pageInfo')) document.getElementById('pageInfo').innerText = "Page 0 of 0";
-            return;
-        }
-
-        res.data.forEach(l => {
-            tbody.innerHTML += `
-                <tr>
-                    <td>${l.created_at}</td>
-                    <td><strong>${l.actor_role.toUpperCase()}</strong> (ID: ${l.actor_id})</td>
-                    <td>${l.action_type}</td>
-                    <td>${l.details}</td>
-                </tr>`;
-        });
-
-        // Pagination UI
-        const totalPages = res.pagination.total_pages;
         if(document.getElementById('pageInfo')) {
-            document.getElementById('pageInfo').innerText = `Page ${page} of ${totalPages}`;
+            document.getElementById('pageInfo').innerText = `Page ${page} of ${res.pagination.total_pages}`;
             document.getElementById('prevBtn').disabled = (page <= 1);
-            document.getElementById('nextBtn').disabled = (page >= totalPages);
+            document.getElementById('nextBtn').disabled = (page >= res.pagination.total_pages);
         }
     });
 }
 
-function changePage(direction) {
-    loadLogs(currentPage + direction);
-}
+function changePage(direction) { loadLogs(currentPage + direction); }
