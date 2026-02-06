@@ -1,4 +1,6 @@
 <?php
+// php/api/profile_action.php
+
 require_once __DIR__ . '/../../config/session.php';
 require_once __DIR__ . '/../../config/db.php';
 
@@ -19,7 +21,6 @@ if ($method === 'GET') {
         } elseif ($role === 'barangay') {
             $stmt = $conn->prepare("SELECT barangay_name, captain_name, email, contact_number FROM barangays WHERE barangay_id = ?");
         } elseif ($role === 'super_admin') {
-            // 🎯 NEW: Fetch Super Admin Details
             $stmt = $conn->prepare("SELECT username, email FROM admins WHERE admin_id = ?");
         }
         
@@ -39,26 +40,48 @@ elseif ($method === 'POST') {
     try {
         // 1. Update Basic Info
         if ($action === 'update_info') {
-            $email = $_POST['email'];
-            
-            // Handle optional contact number (Super Admin doesn't have one)
+            // Sanitize & Validate Email
+            $email = trim($_POST['email']);
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                echo json_encode(['success' => false, 'message' => 'Invalid email format.']);
+                exit;
+            }
+
             $contact = $_POST['contact_number'] ?? null; 
 
             if ($role === 'user') {
-                $fname = $_POST['first_name'];
-                $lname = $_POST['last_name'];
+                $fname = htmlspecialchars(trim($_POST['first_name']), ENT_QUOTES, 'UTF-8');
+                $lname = htmlspecialchars(trim($_POST['last_name']), ENT_QUOTES, 'UTF-8');
+                
+                if (strlen($fname) > 100 || strlen($lname) > 100) {
+                    echo json_encode(['success' => false, 'message' => 'Names cannot exceed 100 characters.']);
+                    exit;
+                }
+
                 $stmt = $conn->prepare("UPDATE users SET first_name=?, last_name=?, email=?, contact_number=? WHERE user_id=?");
                 $stmt->execute([$fname, $lname, $email, $contact, $id]);
             } 
             elseif ($role === 'barangay') {
-                $bname = $_POST['barangay_name'];
-                $cname = $_POST['captain_name'];
+                $bname = htmlspecialchars(trim($_POST['barangay_name']), ENT_QUOTES, 'UTF-8');
+                $cname = htmlspecialchars(trim($_POST['captain_name']), ENT_QUOTES, 'UTF-8');
+                
+                if (strlen($bname) > 100 || strlen($cname) > 100) {
+                    echo json_encode(['success' => false, 'message' => 'Names cannot exceed 100 characters.']);
+                    exit;
+                }
+
                 $stmt = $conn->prepare("UPDATE barangays SET barangay_name=?, captain_name=?, email=?, contact_number=? WHERE barangay_id=?");
                 $stmt->execute([$bname, $cname, $email, $contact, $id]);
             }
             elseif ($role === 'super_admin') {
-                // 🎯 NEW: Update Super Admin Details
-                $username = $_POST['username'];
+                // Validate Super Admin Username
+                $username = htmlspecialchars(trim($_POST['username']), ENT_QUOTES, 'UTF-8');
+                
+                if (strlen($username) > 100) {
+                    echo json_encode(['success' => false, 'message' => 'Username cannot exceed 100 characters.']);
+                    exit;
+                }
+
                 $stmt = $conn->prepare("UPDATE admins SET username=?, email=? WHERE admin_id=?");
                 $stmt->execute([$username, $email, $id]);
             }
@@ -70,9 +93,11 @@ elseif ($method === 'POST') {
         elseif ($action === 'change_password') {
             $newPass = $_POST['new_password'];
             $confirmPass = $_POST['confirm_password'];
+            $passLen = strlen($newPass);
 
-            if (strlen($newPass) < 6) {
-                echo json_encode(['success' => false, 'message' => 'Password must be at least 6 characters.']);
+            // Validation: 8-12 Characters
+            if ($passLen < 8 || $passLen > 12) {
+                echo json_encode(['success' => false, 'message' => 'Password must be between 8 and 12 characters.']);
                 exit;
             }
             if ($newPass !== $confirmPass) {
@@ -87,7 +112,6 @@ elseif ($method === 'POST') {
             } elseif ($role === 'barangay') {
                 $stmt = $conn->prepare("UPDATE barangays SET password=? WHERE barangay_id=?");
             } elseif ($role === 'super_admin') {
-                // 🎯 NEW: Update Super Admin Password
                 $stmt = $conn->prepare("UPDATE admins SET password=? WHERE admin_id=?");
             }
             

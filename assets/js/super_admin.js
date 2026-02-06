@@ -257,15 +257,17 @@ async function handleAddBarangay(e) {
     e.preventDefault();
     const formData = new FormData(e.target);
     
-    const res = await fetch('/brgy_app/php/api/register_barangay.php', { method: 'POST', body: formData });
+    // CHANGE: Point to the new SUPER ADMIN specific file
+    const res = await fetch(SUPER_API + 'create_barangay.php', { method: 'POST', body: formData });
     const data = await res.json();
     
     if (data.success) {
-        alert("Registration complete! Now check 'Pending Verifications' to approve them.");
+        alert(data.message);
         closeAddModal();
-        loadPendingBarangays();
+        // We reload the "Active" list because Admin-created accounts are auto-verified
+        loadBarangays(); 
     } else {
-        alert("Registration failed: " + data.message);
+        alert("Creation failed: " + data.message);
     }
 }
 
@@ -388,5 +390,49 @@ function loadLogs(page = 1) {
         }
     });
 }
+
+// ==========================================
+// USER CREATION (MANAGE USERS)
+// ==========================================
+
+function openAddUserModal() {
+    const modal = document.getElementById('addUserModal');
+    if(modal) {
+        modal.style.display = 'flex';
+    } else {
+        console.error("User Modal not found!");
+    }
+}
+
+function closeAddUserModal() {
+    document.getElementById('addUserModal').style.display = 'none';
+    document.getElementById('addUserForm').reset();
+}
+
+// Listener for the Add User Form
+document.addEventListener('DOMContentLoaded', () => {
+    const addUserForm = document.getElementById('addUserForm');
+    
+    if (addUserForm) {
+        addUserForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(addUserForm);
+            
+            // Use the dynamic path variable we set at the top of this file
+            const res = await fetch(SUPER_API + "create_user.php", { 
+                method: "POST", 
+                body: formData 
+            });
+            
+            const data = await res.json();
+            alert(data.message);
+            
+            if (data.success) {
+                closeAddUserModal();
+                loadUsers(); // Refresh the user list
+            }
+        });
+    }
+});
 
 function changePage(direction) { loadLogs(currentPage + direction); }

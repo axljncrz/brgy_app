@@ -38,16 +38,31 @@
             e.preventDefault();
             const formData = new FormData(e.target);
             
-            const res = await fetch('/brgy_app/php/api/login.php', {
-                method: 'POST',
-                body: formData
-            });
-            const data = await res.json();
+            // --- 🔒 NEW RULE: BLOCK SUPER ADMIN ON FRONTEND ---
+            // This checks the input before sending it to the server.
+            const inputEmail = formData.get('email').toLowerCase().trim();
             
-            if(data.success) {
-                window.location.href = data.redirect;
-            } else {
-                alert(data.message);
+            if (inputEmail === 'super_admin' || inputEmail === 'admin') {
+                alert("⛔ ACCESS DENIED: Administrators must use the Restricted Secure Portal.");
+                return; // Stops the code here. No request is sent to the server.
+            }
+            // --------------------------------------------------
+
+            try {
+                const res = await fetch('/brgy_app/php/api/login.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                
+                if(data.success) {
+                    window.location.href = data.redirect;
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert("System error. Please try again.");
             }
         });
     </script>
