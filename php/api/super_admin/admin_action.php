@@ -57,21 +57,39 @@ try {
         echo json_encode(['success' => true, 'message' => 'Account updated successfully.']);
     }
 
-    // --- 3. TOGGLE STATUS (Enhanced with Archive/Restore) ---
-    elseif ($action === 'toggle_status') {
-        $type = $_POST['type']; // 'users' or 'barangays'
-        $id = $_POST['id'];
-        $status = $_POST['status']; // 'active', 'banned', 'suspended', 'archived'
-        
-        $table = ($type === 'users') ? 'users' : 'barangays';
-        $pk = ($type === 'users') ? 'user_id' : 'barangay_id';
-        
-        $stmt = $conn->prepare("UPDATE $table SET account_status = ? WHERE $pk = ?");
-        $stmt->execute([$status, $id]);
-        
-        logAction($conn, 'super_admin', $adminId, 'Status Change', "Set $type #$id status to $status");
-        echo json_encode(['success' => true, 'message' => "Status updated to $status"]);
+    // Inside php/api/super_admin/admin_action.php
+
+if ($action === 'toggle_status') {
+    $type = $_POST['type']; // 'users' or 'barangays'
+    $id = $_POST['id'];
+    $status = $_POST['status']; // 'active', 'banned', 'suspended'
+
+    // Validate table name to prevent SQL Injection
+    if ($type !== 'users' && $type !== 'barangays') {
+        echo json_encode(['success' => false, 'message' => 'Invalid table']);
+        exit;
     }
+
+    $idCol = ($type === 'users') ? 'user_id' : 'barangay_id';
+
+    // *** THE CHANGE IS HERE ***
+    // If status is becoming 'active', we ALSO reset the failed_login_attempts to 0
+    if ($status === 'active') {
+        $sql = "UPDATE $type SET account_status = ?, failed_login_attempts = 0 WHERE $idCol = ?";
+    } else {
+        $sql = "UPDATE $type SET account_status = ? WHERE $idCol = ?";
+    }
+
+    $stmt = $conn->prepare($sql);
+    $stmt->execute([$status, $id]);
+
+    // Log it
+    $logStmt = $conn->prepare("INSERT INTO audit_logs (actor_role, actor_id, action_type, details) VALUES ('super_admin', ?, 'Status Change', ?)");
+    $logStmt->execute([$_SESSION['account_id'] ?? 0, "Set $type #$id status to $status"]);
+
+    echo json_encode(['success' => true, 'message' => "Account status updated to $status"]);
+    exit;
+}
 
     // --- 4. EXISTING GETTERS (Kept for Dashboard compatibility) ---
     elseif ($action === 'get_users') {

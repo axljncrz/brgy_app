@@ -37,6 +37,11 @@
             </header>
 
             <div class="table-container">
+                <div class="actions-toolbar" style="margin: 20px 0; padding: 0 20px;">
+                    <button class="btn-add" onclick="openAddUserModal()" style="background: #4e73df; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+                        <i class="fas fa-plus"></i> Add New User
+                    </button>
+                </div>
                 <table id="userTable">
                     <thead>
                         <tr>
@@ -51,5 +56,19 @@
             </div>
         </main>
     </div>
+    <div id="addUserModal" class="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:1000;">
+    <div class="modal-content" style="background:white; padding:30px; border-radius:10px; width:400px; position:relative;">
+        <span onclick="closeAddUserModal()" style="position:absolute; top:10px; right:15px; cursor:pointer; font-size:20px;">&times;</span>
+        <h3>Create User Account</h3>
+        <form id="addUserForm" style="display:flex; flex-direction:column; gap:15px; margin-top:20px;">
+            <input type="text" name="first_name" placeholder="First Name" required style="padding:10px; border:1px solid #ccc; border-radius:5px;">
+            <input type="text" name="last_name" placeholder="Last Name" required style="padding:10px; border:1px solid #ccc; border-radius:5px;">
+            <input type="email" name="email" placeholder="Email Address" required style="padding:10px; border:1px solid #ccc; border-radius:5px;">
+            <input type="password" name="password" placeholder="Password" required style="padding:10px; border:1px solid #ccc; border-radius:5px;">
+            
+            <button type="submit" style="padding:10px; background:#1cc88a; color:white; border:none; border-radius:5px; cursor:pointer; font-weight:bold;">Create User</button>
+        </form>
+    </div>
+</div>
 </body>
 </html>

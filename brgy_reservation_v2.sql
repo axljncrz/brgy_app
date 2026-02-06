@@ -166,7 +166,8 @@ CREATE TABLE `barangays` (
   `proof_document` varchar(255) DEFAULT NULL,
   `is_verified` tinyint(1) DEFAULT 0,
   `account_status` enum('active','suspended','archived') DEFAULT 'active',
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `failed_login_attempts` int(11) DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -295,7 +296,8 @@ CREATE TABLE `users` (
   `password` varchar(255) NOT NULL,
   `contact_number` varchar(20) DEFAULT NULL,
   `account_status` enum('active','banned','archived') DEFAULT 'active',
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `failed_login_attempts` int(11) DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
